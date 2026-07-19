@@ -28,6 +28,11 @@ const XTAL_FREQ_HZ: u32 = 12_000_000u32;
 ///
 /// The function configures the rp235x peripherals, then toggles a GPIO pin in
 /// an infinite loop. If there is an LED connected to that pin, it will blink.
+
+pub enum Alphabets {
+    A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z
+}
+
 #[hal::entry]
 fn main() -> ! {
     // Grab our singleton objects
@@ -63,11 +68,53 @@ fn main() -> ! {
 
     // Configure GPIO25 as an output
     let mut led_pin = pins.gpio15.into_push_pull_output();
-    loop {
+
+    let mut blink = |high_ms: u32, low_ms: u32| {
         led_pin.set_high().unwrap();
-        timer.delay_ms(500);
+        timer.delay_ms(high_ms);
         led_pin.set_low().unwrap();
-        timer.delay_ms(500);
+        timer.delay_ms(low_ms);
+    };
+
+    const DOT: u32 = 200;
+    const DASH: u32 = 600;
+    const GAP: u32 = 200;
+    const END_GAP: u32 = 600;
+
+    loop {
+        // Hello World Message!
+        let message = [Alphabets::H, Alphabets::E, Alphabets::L, Alphabets::L, Alphabets::O, Alphabets::W, Alphabets::O, Alphabets::R, Alphabets::L, Alphabets::D];
+
+        for current_letter in message {
+            match current_letter {
+                Alphabets::A => { blink(DOT, GAP); blink(DASH, END_GAP); }
+                Alphabets::B => { blink(DASH, GAP); blink(DOT, GAP); blink(DOT, GAP); blink(DOT, END_GAP); }
+                Alphabets::C => { blink(DASH, GAP); blink(DOT, GAP); blink(DASH, GAP); blink(DOT, END_GAP); }
+                Alphabets::D => { blink(DASH, GAP); blink(DOT, GAP); blink(DOT, END_GAP); }
+                Alphabets::E => { blink(DOT, END_GAP); }
+                Alphabets::F => { blink(DOT, GAP); blink(DOT, GAP); blink(DASH, GAP); blink(DOT, END_GAP); }
+                Alphabets::G => { blink(DASH, GAP); blink(DASH, GAP); blink(DOT, END_GAP); }
+                Alphabets::H => { blink(DOT, GAP); blink(DOT, GAP); blink(DOT, GAP); blink(DOT, END_GAP); }
+                Alphabets::I => { blink(DOT, GAP); blink(DOT, END_GAP); }
+                Alphabets::J => { blink(DOT, GAP); blink(DASH, GAP); blink(DASH, GAP); blink(DASH, END_GAP); }
+                Alphabets::K => { blink(DASH, GAP); blink(DOT, GAP); blink(DASH, END_GAP); }
+                Alphabets::L => { blink(DOT, GAP); blink(DASH, GAP); blink(DOT, GAP); blink(DOT, END_GAP); }
+                Alphabets::M => { blink(DASH, GAP); blink(DASH, END_GAP); }
+                Alphabets::N => { blink(DASH, GAP); blink(DOT, END_GAP); }
+                Alphabets::O => { blink(DASH, GAP); blink(DASH, GAP); blink(DASH, END_GAP); }
+                Alphabets::P => { blink(DOT, GAP); blink(DASH, GAP); blink(DASH, GAP); blink(DOT, END_GAP); }
+                Alphabets::Q => { blink(DASH, GAP); blink(DASH, GAP); blink(DOT, GAP); blink(DASH, END_GAP); }
+                Alphabets::R => { blink(DOT, GAP); blink(DASH, GAP); blink(DOT, END_GAP); }
+                Alphabets::S => { blink(DOT, GAP); blink(DOT, GAP); blink(DOT, END_GAP); }
+                Alphabets::T => { blink(DASH, END_GAP); }
+                Alphabets::U => { blink(DOT, GAP); blink(DOT, GAP); blink(DASH, END_GAP); }
+                Alphabets::V => { blink(DOT, GAP); blink(DOT, GAP); blink(DOT, GAP); blink(DASH, END_GAP); }
+                Alphabets::W => { blink(DOT, GAP); blink(DASH, GAP); blink(DASH, END_GAP); }
+                Alphabets::X => { blink(DASH, GAP); blink(DOT, GAP); blink(DOT, GAP); blink(DASH, END_GAP); }
+                Alphabets::Y => { blink(DASH, GAP); blink(DOT, GAP); blink(DASH, GAP); blink(DASH, END_GAP); }
+                Alphabets::Z => { blink(DASH, GAP); blink(DASH, GAP); blink(DOT, GAP); blink(DOT, END_GAP); }
+            }
+        }
     }
 }
 
@@ -77,7 +124,7 @@ fn main() -> ! {
 pub static PICOTOOL_ENTRIES: [hal::binary_info::EntryAddr; 5] = [
     hal::binary_info::rp_cargo_bin_name!(),
     hal::binary_info::rp_cargo_version!(),
-    hal::binary_info::rp_program_description!(c"Blinky Example"),
+    hal::binary_info::rp_program_description!(c"Pico Morse"),
     hal::binary_info::rp_cargo_homepage_url!(),
     hal::binary_info::rp_program_build_attribute!(),
 ];
